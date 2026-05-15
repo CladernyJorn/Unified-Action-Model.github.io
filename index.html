@@ -1,646 +1,420 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="description"
-    content="BagelVLA: Enhancing Long-Horizon Manipulation via Interleaved Vision-Language-Action Generation">
-  <meta name="keywords" content="Vision-Language-Action, Robotic Manipulation, Interleaved Planning, Foundation Models">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>
-    BagelVLA: Enhancing Long-Horizon Manipulation via Interleaved Vision-Language-Action Generation
-  </title>
+  <meta name="description" content="UAM: A Dual-Stream Perspective on Forgetting in VLA Training">
+  <meta name="keywords" content="Unified Action Model, UAM, Vision-Language-Action, VLA, Robot Learning, Dorsal Expert">
+  <meta property="og:title" content="UAM: A Dual-Stream Perspective on Forgetting in VLA Training">
+  <meta property="og:description" content="A dual-stream VLA architecture that reduces the embodiment tax through a Dorsal Expert and visual-dynamics supervision.">
+  <meta property="og:image" content="media/uam/fig/overview-last.png">
+  <title>UAM: A Dual-Stream Perspective on Forgetting in VLA Training</title>
 
-  <!-- Thumbnail for social media sharing -->
-  <meta property="og:image" content="media/images/dog_logo.png">
-
-  <!-- Favicon -->
-  <link rel="icon" href="media/images/dog_logo.png" type="image/jpeg">
-
-  <script>
-    window.dataLayer = window.dataLayer || [];
-  </script>
-
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
-        rel="stylesheet">
-
-  <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
-  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
-  <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
-
-  <link rel="stylesheet" href="./static/source_serif_4.css">
-  <link rel="stylesheet" href="./static/source_sans_3.css">  
-  <link rel="stylesheet" href="./static/academicons.min.css">
+  <link rel="icon" href="media/uam/fig/overview-last.png" type="image/png">
   <link rel="stylesheet" href="./static/fontawesome/css/fontawesome.css">
-  <link rel="stylesheet" href="./static/fontawesome/css/brands.css">
   <link rel="stylesheet" href="./static/fontawesome/css/light.css">
-
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>
-  <script src="./static/js/index.js"></script>
-
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.3/css/bulma.min.css">
-  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
-
-  <!-- KaTeX for math equations -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
-    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
-
-  <style>
-    /* Fixed Left Sidebar Navigation */
-    .sidebar-nav {
-      position: fixed;
-      left: 0;
-      top: 0;
-      width: 220px;
-      height: 100vh;
-      background-color: #fafafa;
-      border-right: 1px solid #e0e0e0;
-      padding: 20px 15px;
-      overflow-y: auto;
-      z-index: 1000;
-      box-shadow: 2px 0 5px rgba(0,0,0,0.05);
-    }
-
-    .sidebar-nav .nav-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #6510ad;
-      margin-bottom: 20px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #6510ad;
-    }
-
-    .sidebar-nav ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
-
-    .sidebar-nav ul li {
-      margin-bottom: 8px;
-    }
-
-    .sidebar-nav ul li a {
-      display: block;
-      padding: 8px 12px;
-      color: #333;
-      text-decoration: none;
-      font-size: 0.9rem;
-      border-radius: 5px;
-      transition: all 0.2s ease;
-    }
-
-    .sidebar-nav ul li a:hover {
-      background-color: #e8d5f0;
-      color: #6510ad;
-    }
-
-    .sidebar-nav ul li a.active {
-      background-color: #6510ad;
-      color: white;
-    }
-
-    .sidebar-nav ul li.sub-item a {
-      padding-left: 24px;
-      font-size: 0.85rem;
-      color: #666;
-    }
-
-    /* Main content offset */
-    .main-content {
-      margin-left: 220px;
-    }
-
-    /* Responsive: hide sidebar on small screens */
-    @media screen and (max-width: 1024px) {
-      .sidebar-nav {
-        display: none;
-      }
-      .main-content {
-        margin-left: 0;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="./static/fontawesome/css/brands.css">
+  <link rel="stylesheet" href="./static/css/index.css">
 </head>
 
 <body>
+  <header class="site-header">
+    <nav class="nav-shell" aria-label="Primary navigation">
+      <a class="brand" href="#top">UAM</a>
+      <div class="nav-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#problem">Motivation</a>
+        <a href="#method">Method</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#demos">Demos</a>
+        <a href="#citation">Citation</a>
+      </div>
+    </nav>
+  </header>
 
-<!-- Fixed Left Sidebar Navigation -->
-<nav class="sidebar-nav">
-  <div class="nav-title">📑 Contents</div>
-  <ul>
-    <li><a href="#abstract">Abstract</a></li>
-    <li><a href="#model-architecture">Method</a></li>
-    <li><a href="#experiment">Experiment</a></li>
-    <li class="sub-item"><a href="#simulation-results">Simulation Results</a></li>
-    <li class="sub-item"><a href="#real-world-tasks">Real-World Basic Tasks</a></li>
-    <li class="sub-item"><a href="#long-horizon-tasks">Long-Horizon Tasks</a></li>
-    <li><a href="#visualization">Visualization</a></li>
-    <li><a href="#video-demo">Video Demo</a></li>
-    <li><a href="#conclusion">Conclusion</a></li>
-  </ul>
-</nav>
+  <main id="top">
+    <section class="hero section-band">
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow">Unified-Action-Model · Robot Manipulation</p>
+          <h1><span>UAM</span>: A Dual-Stream Perspective on Forgetting in VLA Training</h1>
+          <p class="hero-lede">
+            UAM separates semantic understanding and control-oriented visual dynamics into two cooperating streams, allowing end-to-end VLA training without freezing the VLM or replaying auxiliary vision-language data.
+          </p>
 
-<!-- Main Content Wrapper -->
-<div class="main-content">
-
-<section class="hero">
-  <div class="hero-body" style="padding-top: 1.5%;">
-    <div class="container is-fullhd">
-      <div class="columns is-centered">
-        <div class="column has-text-centered">
-          <h1 class="title is-1 publication-title" style="font-size: 2.5rem;">
-            <span style="color:#6510ad;">BagelVLA</span>: Enhancing Long-Horizon Manipulation via<br>Interleaved Vision-Language-Action Generation
-          </h1>
-          <br>
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">
-              <a target="_blank">Yucheng Hu</a><sup>1*†</sup>,
-            </span>
-            <span class="author-block">
-              <a target="_blank">Jianke Zhang</a><sup>1*†</sup>,
-            </span>
-            <span class="author-block">
-              <a target="_blank">Yuanfei Luo</a><sup>2</sup>,
-            </span>
-            <span class="author-block">
-              <a target="_blank" href="https://robert-gyj.github.io/">Yanjiang Guo</a><sup>1</sup>,
-            </span>
-            <span class="author-block">
-              <a target="_blank">Xiaoyu Chen</a><sup>1</sup>,
-            </span>
-            <span class="author-block">
-              <a target="_blank">Xinshu Sun</a><sup>1</sup>,
-            </span>
-          </div>
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">
-              <a target="_blank">Kun Feng</a><sup>1</sup>,
-            </span>
-            <span class="author-block">
-              <a target="_blank">Qingzhou Lu</a><sup>1</sup>,
-            </span>
-            <span class="author-block">
-              <a target="_blank">Sheng Chen</a><sup>2</sup>,
-            </span>
-            <span class="author-block">
-              <a target="_blank">Yangang Zhang</a><sup>2</sup>,
-            </span>
-            <span class="author-block">
-              <a target="_blank">Wei Li</a><sup>2</sup>,
-            </span>
-            <span class="author-block">
-              <a target="_blank">Jianyu Chen</a><sup>1</sup>
-            </span>
+          <div class="author-list" aria-label="Authors">
+            <a href="https://scholar.google.com/citations?user=6is33pIAAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener">Jianke Zhang<sup>*1</sup></a>
+            <span>Yuanfei Luo<sup>*2</sup></span>
+            <a href="https://scholar.google.com/citations?user=WamdPtwAAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener">Yucheng Hu<sup>*1</sup></a>
+            <a href="https://scholar.google.com/citations?user=ziGzPNgAAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener">Xiaoyu Chen<sup>1</sup></a>
+            <a href="https://scholar.google.com/citations?user=rBeZZPMAAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener">Yanjiang Guo<sup>1</sup></a>
+            <span>Ziyang Liu<sup>2</sup></span>
+            <span>Hongbin Xu<sup>2</sup></span>
+            <span>Tian Lan<sup>2</sup></span>
+            <span>Jianyu Chen<sup>1,S</sup></span>
           </div>
 
-          <div class="is-size-5 affiliation">
-            <sup>1</sup>Tsinghua University,
-            <sup>2</sup>ByteDance Seed
+          <p class="affiliation"><sup>1</sup>Tsinghua University · <sup>2</sup>ByteDance Seed</p>
+          <p class="note"><sup>*</sup>Equal contribution · <sup>S</sup>Corresponding author</p>
+
+          <div class="action-row" aria-label="Project links">
+            <a class="action-button primary" href="media/uam/paper/UAM-paper.pdf" target="_blank" rel="noopener">
+              <i class="fa-light fa-file-pdf" aria-hidden="true"></i>
+              <span>Paper</span>
+            </a>
+            <a class="action-button" href="#demos">
+              <i class="fa-light fa-video" aria-hidden="true"></i>
+              <span>Demos</span>
+            </a>
+            <span class="action-button disabled" aria-disabled="true">
+              <i class="fa-brands fa-github" aria-hidden="true"></i>
+              <span>Code coming soon</span>
+            </span>
           </div>
+        </div>
 
-          <br>
-          <div class="affiliation-note">
-            <sup>*</sup> Equal contribution,
-            <sup>†</sup> Joint project lead
+        <figure class="hero-figure">
+          <img src="media/uam/fig/overview-last.png" alt="Overview of the embodiment tax, the UAM solution, and the Dorsal Expert visual-dynamics bridge.">
+        </figure>
+      </div>
+    </section>
+
+    <section id="abstract" class="section">
+      <div class="container narrow">
+        <div class="section-heading">
+          <p class="eyebrow">Abstract</p>
+          <h2>Reducing the embodiment tax.</h2>
+        </div>
+        <div class="abstract-text">
+          <p>
+            Vision-language-action models are typically built by fine-tuning a pretrained vision-language model on action data. We show that this standard recipe systematically erodes the VLM's multimodal competence, a side effect we call the embodiment tax.
+          </p>
+          <div class="question-card">
+            <span>Core question</span>
+            <p>Can a VLA retain the general-purpose semantic capability of its underlying VLM without freezing parameters and without relying on auxiliary vision-language data?</p>
           </div>
-          <br>
+          <p>
+            Inspired by biological two-stream vision, UAM introduces a parallel Dorsal Expert as a control-oriented visual pathway. Initialized from a pretrained generative model and trained with visual-dynamics supervision, the Dorsal Expert absorbs visuomotor adaptation while the semantic VLM remains useful for recognition, language grounding, and instruction following.
+          </p>
+          <p>
+            With no parameter freezing, no gradient stopping, and no auxiliary vision-language co-training, UAM retains over 95% of the underlying VLM's multimodal capability while achieving the strongest average success among compared variants on OOD manipulation tasks.
+          </p>
+        </div>
 
-          <div style="height: 2em;"></div>
-
-          <div class="button-container">
-            <!-- <a href="./paper.pdf" target="_blank" class="button" style="background-color: #f2f2f2;border: transparent;"><i class="fa-light fa-file"></i>&emsp14;PDF</a> -->
-            <a href="https://arxiv.org/abs/" target="_blank" class="button" style="background-color: #f2f2f2;border: transparent;"><i class="ai ai-arxiv"></i>&emsp14;arXiv</a>
-            <a href="https://github.com/" target="_blank" class="button" style="background-color: #f2f2f2;border: transparent;min-width: 200px;"><i class="fa-brands fa-github"></i>&emsp14;Code is coming soon</a>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <strong>&gt;95%</strong>
+            <span>VLM capability retained</span>
+          </div>
+          <div class="stat-card">
+            <strong>&lt;5%</strong>
+            <span>Average embodiment tax</span>
+          </div>
+          <div class="stat-card">
+            <strong>3k</strong>
+            <span>Real robot trajectories</span>
+          </div>
+          <div class="stat-card">
+            <strong>0</strong>
+            <span>VL replay or frozen VLM weights</span>
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="hero teaser">
-  <div class="container is-max-widescreen">
-    <div class="hero-body">
+    <section id="problem" class="section section-band">
       <div class="container">
-        <div class="columns is-vcentered is-centered">
-          <img src="media/fig/1.png" alt="BagelVLA Overview" style="width: 95%;">
+        <div class="section-heading">
+          <p class="eyebrow">Forgetting Problem</p>
+          <h2>Action fine-tuning turns VLM competence into a bottleneck.</h2>
+          <p>
+            UAM starts from a measurement: if a VLA is initialized from a strong VLM and then trained only on robot actions, how much of the original multimodal ability remains?
+          </p>
         </div>
-        <br>
-        <h2 class="subtitle has-text-centered">
-          <strong>BagelVLA</strong> is a unified model that integrates linguistic planning, visual forecasting, and action generation within a single framework for long-horizon manipulation tasks.
-        </h2>
+
+        <div class="problem-evidence">
+          <article class="method-card problem-summary-card">
+            <span>Observation</span>
+            <h3>Action tuning pays an embodiment tax.</h3>
+            <p>
+              We measure forgetting as the relative drop in VLM benchmark score after action tuning. Freeze-VLM keeps semantics but hurts action accuracy; unfrozen +MoT and +MLP improve control, yet sharply reduce VLM score across Qwen2.5 and PaliGemma.
+            </p>
+            <p class="method-formula">Delta = 1 - S(f<sub>VLA</sub>) / S(f<sub>VLM</sub>)</p>
+            <p>
+              The diagnosis is a shared-pathway bottleneck: even MoT still asks the semantic encoder to carry language grounding, object semantics, pose, layout, interaction state, and dynamics.
+            </p>
+          </article>
+
+          <figure class="figure-panel problem-figure">
+            <img src="media/uam/fig/vla_architecture_comparison.png" alt="Forgetting measurement comparing Freeze-VLM, MoT, and MLP VLA couplings.">
+            <figcaption>Measuring the embodiment tax: unfrozen VLA training improves action accuracy but substantially reduces the VLM score.</figcaption>
+          </figure>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<br>
-<div id="abstract" class="container is-max-widescreen">
-  <div class="columns is-centered has-text-centered">
-    <div class="column is-four-fifths">
-      <h2 class="title is-3" style="margin-bottom: 0.5em; color:#000000">Abstract</h2>
-      <div class="content has-text-justified">
-        <p>
-          Equipping embodied agents with the ability to reason about tasks, foresee physical outcomes, and generate precise actions is essential for general-purpose manipulation. While recent Vision-Language-Action (VLA) models have leveraged pre-trained foundation models, they typically focus on either linguistic planning or visual forecasting in isolation. These methods rarely integrate both capabilities simultaneously to guide action generation, leading to suboptimal performance in complex, long-horizon manipulation tasks.
-          To bridge this gap, we propose <strong>BagelVLA</strong>, a unified model that integrates linguistic planning, visual forecasting, and action generation within a single framework. Initialized from a pretrained unified understanding and generative model, BagelVLA is trained to interleave textual reasoning and visual prediction directly into the action execution loop. To efficiently couple these modalities, we introduce Residual Flow Guidance (RFG), which initializes from current observation and leverages single-step denoising to extract predictive visual features, guiding action generation with minimal latency. Extensive experiments demonstrate that BagelVLA outperforms existing baselines by a significant margin on multiple simulated and real-world benchmarks, particularly in tasks requiring multi-stage reasoning.
-        </p>
-      </div>
-    </div>
-  </div>
-</div>
+    <section id="method" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Method</p>
+          <h2>From a representational bottleneck to a Dorsal Expert.</h2>
+          <p>
+            The fix is not simply to add more parameters. UAM gives the VLA a second visual pathway dedicated to control-oriented visual dynamics, so the semantic VLM no longer has to absorb all action gradients by itself.
+          </p>
+        </div>
 
-<br>
-<br>
+        <div class="principle-grid">
+          <article class="principle-card">
+            <span>01</span>
+            <h3>Semantic Expert</h3>
+            <p>The pretrained VLM keeps language-grounded objects, attributes, spatial concepts, OCR, and instruction semantics.</p>
+          </article>
+          <article class="principle-card">
+            <span>02</span>
+            <h3>Dorsal Expert</h3>
+            <p>A parallel visual expert receives observations directly and produces control-oriented tokens for scene state and change.</p>
+          </article>
+          <article class="principle-card">
+            <span>03</span>
+            <h3>Action Expert</h3>
+            <p>The policy attends to both token streams through MoT routing, combining task grounding with control-relevant state.</p>
+          </article>
+        </div>
 
-<!-- <div class="container is-max-widescreen">
-  <div class="rows is-centered has-text-centered">
-    <h2 class="title is-3" style="margin-bottom: 0.5em; color:#000000">Key Contributions</h2>
-    <div class="content has-text-justified" style="max-width: 900px; margin: 0 auto;">
-      <ul>
-        <li><strong>Unified Framework:</strong> BagelVLA integrates linguistic planning, visual forecasting, and action generation into a single architecture. By explicitly modeling the transition from language to visual dynamics, our approach enhances reasoning and control in long-horizon tasks.</li>
-        <li><strong>Residual Flow Guidance (RFG):</strong> We introduce RFG, which uses the current observation as a structural prior and applies single-step denoising to capture future visual dynamics with minimal latency.</li>
-        <li><strong>State-of-the-art Performance:</strong> BagelVLA substantially outperforms existing baselines in simulation benchmarks and demonstrates strong generalization to diverse instructions and environments in real-world experiments.</li>
-      </ul>
-    </div>
-  </div>
-</div> -->
+        <figure class="figure-panel">
+          <img src="media/uam/fig/method_dorsal.png" alt="UAM multi-expert framework with semantic, dorsal, and action experts.">
+          <figcaption>UAM macro-architecture and Dorsal Expert design space.</figcaption>
+        </figure>
 
-<br>
-<br>
+        <div class="section-heading section-heading-spaced">
+          <p class="eyebrow">Dorsal Expert Sweep</p>
+          <h2>What makes a good Dorsal Expert?</h2>
+          <p>
+            The paper compares Dorsal Expert designs by two criteria: whether they improve action generalization, and whether they reduce pressure on the semantic expert measured by the forgetting metric.
+          </p>
+        </div>
 
-<div id="model-architecture" class="container is-max-widescreen">
-  <div class="rows is-centered has-text-centered">
-    <h2 class="title is-3" style="margin-bottom: 0.5em; color:#000000">Model Architecture</h2>
-        <div class="columns is-vcentered is-centered">
-      <img src="media/fig/model.png" class="method-image" style="width: 80%;" />
-    </div>
-    <p class="content has-text-justified" style="margin-bottom: 0.6em; max-width: 900px; margin-left: auto; margin-right: auto;">
-      BagelVLA utilizes a Mixture-of-Transformers (MoT) architecture, comprising three independent transformers specialized for linguistic, visual, and action modalities. To tackle long-horizon tasks and semantic generalization, we formulate language-conditioned action learning as a long-sequence interleaved planning problem. These modalities are structured into a unified sequence, enabling the model to generate predictions across all three modalities based on the interleaved context.
-    </p>
-  </div>
-</div>
-<br>
-<div class="container is-max-widescreen">
-  <div class="rows is-centered has-text-centered">
-    <!-- <h2 class="title is-4" style="margin-bottom: 0.5em; color:#000000">Residual Flow Guidance (RFG)</h2> -->
-        <div class="columns is-vcentered is-centered">
-      <img src="media/fig/dualdenoise.png" class="method-image" style="width: 70%;" />
-    </div>
-    <br>
-    <div class="content has-text-justified" style="max-width: 900px; margin: 0 auto;">
-      <p>
-        To address the high latency in combining visual generation with control, we introduce <strong>Residual Flow Guidance (RFG)</strong>. Instead of generating future frames from scratch, RFG conditions on the current observation as a strong structural prior and performs single-step denoising to predict the residual change toward the next keyframe.
-        RFG provides a lightweight predictive visual representation that captures task-relevant dynamics with minimal overhead. This substantially reduces the computational cost of foresight while preserving its utility for action generation.
-      </p>
-    </div>
-    <br>
-    <br>
-      <div class="columns is-vcentered is-centered">
-      <img src="media/fig/vpp1_vpp2.jpg" class="method-image" style="width: 75%;" />
-    </div>
-  </div>
-</div>
+        <div class="variant-grid">
+          <article class="variant-card">
+            <span>Variant 1</span>
+            <h3>Random init</h3>
+            <p>
+              Adding a same-sized but uninitialized second expert is not enough. It is close to the 2-expert baseline in simulation, but weaker on real-world tasks.
+            </p>
+          </article>
+          <article class="variant-card">
+            <span>Variant 2</span>
+            <h3>VLM init</h3>
+            <p>
+              A semantic prior gives the Dorsal path a useful start, and visual-token input is better than query-only input. It performs similar to the 2-expert baseline in in-domain, but worse on real-world generalization tasks.
+            </p>
+          </article>
+          <article class="variant-card emphasized">
+            <span>Variant 3b: UAM</span>
+            <h3>Generative init + visual dynamics</h3>
+            <p>
+              The adopted design uses a generative unified-multimodal initialization and an auxiliary visual-dynamics objective, making the Dorsal Expert load-bearing for control.
+            </p>
+          </article>
+        </div>
 
-<br>
-<br>
+        <figure class="figure-panel">
+          <img src="media/uam/fig/method-exp-all.png" alt="Dorsal Expert design sweep across real-world and simulated tasks.">
+          <figcaption>Dorsal Expert design sweep: capacity alone is insufficient; a generative visual prior plus visual-dynamics supervision gives the strongest trade-off.</figcaption>
+        </figure>
 
-<!-- <div class="container is-max-widescreen">
-  <div class="rows is-centered has-text-centered">
-    <h2 class="title is-3" style="margin-bottom: 0.5em; color:#000000">Interleaved Planning</h2>
-    <div class="content has-text-justified" style="max-width: 900px; margin: 0 auto;">
-      <p>
-        Unlike conventional VLA models that use a direct mapping policy, BagelVLA models the problem as <strong>Interleaved Planning</strong>. Given the global instruction $L$ and current observation $v_t$, BagelVLA models the joint distribution of:
-      </p>
-      <ol>
-        <li><strong>Linguistic Planning:</strong> The model first identifies the immediate textual objective $l_t$ from the global instruction.</li>
-        <li><strong>Visual Forecasting:</strong> Conditioned on this subtask, the model acts as a world model to predict the physical outcome $v_{t+k}$.</li>
-        <li><strong>Action Generation:</strong> Finally, the action $a_t$ is generated, grounded in both the textual plan and the visual forecast.</li>
-      </ol>
-    </div>
-  </div>
-</div> -->
-
-<br>
-
-<div id="experiment" class="container is-max-widescreen">
-  <div class="rows is-centered has-text-centered">
-    <h2 class="title is-3" style="margin-bottom: 0.5em; color:#000000">Experiment</h2>
-    <p class="content has-text-justified" style="margin-bottom: 0.6em; max-width: 900px; margin-left: auto; margin-right: auto;">
-      We conduct extensive experiments on both simulated and real-world robotic tasks to evaluate the performance of BagelVLA. The simulated environments include the Calvin benchmark and Robotwin benchmark, while the real-world tasks encompass dual-arm manipulation tasks on the AgileX robot platform.
-    </p>
-  </div>
-</div>
-
-<br>
-
-<div id="simulation-results" class="container is-max-widescreen">
-  <div class="rows is-centered has-text-centered">
-    <h2 class="title is-4" style="color:#6510ad;">Simulation Results</h2>
-    <div class="columns is-centered">
-      <div class="column is-12">
-        <table class="table is-bordered is-striped is-hoverable" style="margin: 0 auto;">
-          <thead>
-            <tr>
-              <th>Model</th>
-              <th>Calvin ABC-D</th>
-              <th>Robotwin Clean</th>
-              <th>Robotwin Randomized</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>π₀</td>
-              <td>3.648</td>
-              <td>46.42</td>
-              <td>16.34</td>
-            </tr>
-            <tr>
-              <td>RDT</td>
-              <td>-</td>
-              <td>34.50</td>
-              <td>13.72</td>
-            </tr>
-            <tr>
-              <td>UP-VLA</td>
-              <td>4.078</td>
-              <td>52.92</td>
-              <td>15.16</td>
-            </tr>
-            <tr>
-              <td>VPP</td>
-              <td>4.329</td>
-              <td>-</td>
-              <td>-</td>
-            </tr>
-            <tr style="background-color: #e8d5f0; font-weight: bold;">
-              <td>BagelVLA (Ours)</td>
-              <td><strong>4.405</strong></td>
-              <td><strong>75.26</strong></td>
-              <td><strong>20.87</strong></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<br>
-<br>
-
-<div id="real-world-tasks" class="container is-max-widescreen">
-  <div class="rows is-centered has-text-centered">
-    <h2 class="title is-4" style="color:#6510ad;">Real-World Basic Tasks</h2>
-    <div class="columns is-centered">
-      <div class="column is-12">
-        <table class="table is-bordered is-striped is-hoverable" style="margin: 0 auto; font-size: 0.9em;">
-          <thead>
-            <tr>
-              <th>Model</th>
-              <th>Pick&Place (Seen)</th>
-              <th>Pick&Place (Unseen)</th>
-              <th>Water Flower</th>
-              <th>Stack Cubes</th>
-              <th>Stack Bowls</th>
-              <th>Sweep Rubbish</th>
-              <th>Average</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>π₀</td>
-              <td>95</td>
-              <td>55</td>
-              <td>50</td>
-              <td>65</td>
-              <td>70</td>
-              <td>55</td>
-              <td>65.0</td>
-            </tr>
-            <tr>
-              <td>VPP</td>
-              <td>85</td>
-              <td>45</td>
-              <td>60</td>
-              <td>50</td>
-              <td>55</td>
-              <td>45</td>
-              <td>59.5</td>
-            </tr>
-            <tr style="background-color: #e8d5f0; font-weight: bold;">
-              <td>BagelVLA (Ours)</td>
-              <td><strong>95</strong></td>
-              <td><strong>85</strong></td>
-              <td>60</td>
-              <td><strong>80</strong></td>
-              <td><strong>90</strong></td>
-              <td><strong>80</strong></td>
-              <td><strong>75.5</strong></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<br>
-<br>
-
-<div id="long-horizon-tasks" class="container is-max-widescreen">
-  <div class="rows is-centered has-text-centered">
-    <h2 class="title is-4" style="color:#6510ad;">Long-Horizon Planning Tasks</h2>
-    <p class="content has-text-justified" style="margin-bottom: 1em; max-width: 900px; margin-left: auto; margin-right: auto;">
-      We designed two categories of long-horizon tasks: <strong>Stack Cubes in Requested Order</strong> and <strong>Calculate and Place Symbol Blocks</strong>. These tasks require both visual-language interleaved planning ability and instruction-following capability at the action level.
-    </p>
-    <div class="columns is-centered">
-      <div class="column is-12">
-        <table class="table is-bordered is-striped is-hoverable" style="margin: 0 auto;">
-          <thead>
-            <tr>
-              <th>Model</th>
-              <th colspan="3">Stack Cubes (Easy/Middle/Hard)</th>
-              <th>Success Rate</th>
-              <th colspan="3">Calculate & Place (Easy/Middle/Hard)</th>
-              <th>Success Rate</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>π₀</td>
-              <td>75</td>
-              <td>35</td>
-              <td>10</td>
-              <td>40.0</td>
-              <td>70</td>
-              <td>25</td>
-              <td>0</td>
-              <td>31.7</td>
-            </tr>
-            <tr>
-              <td>VPP</td>
-              <td>60</td>
-              <td>15</td>
-              <td>0</td>
-              <td>25.0</td>
-              <td>60</td>
-              <td>10</td>
-              <td>0</td>
-              <td>23.3</td>
-            </tr>
-            <tr style="background-color: #e8d5f0; font-weight: bold;">
-              <td>BagelVLA (Ours)</td>
-              <td><strong>95</strong></td>
-              <td><strong>65</strong></td>
-              <td><strong>60</strong></td>
-              <td><strong>73.3</strong></td>
-              <td><strong>80</strong></td>
-              <td><strong>65</strong></td>
-              <td><strong>45</strong></td>
-              <td><strong>63.3</strong></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<br>
-<br>
-
-<div id="visualization" class="container is-max-widescreen">
-  <div class="rows is-centered has-text-centered">
-    <h2 class="title is-4" style="margin-bottom: 0.5em; color:#000000">Visualization of Interleaved Planning</h2>
-    <p class="content has-text-justified" style="margin-bottom: 1em; max-width: 900px; margin-left: auto; margin-right: auto;">
-      Given a global instruction and the current observation, BagelVLA leverages the context to identify the immediate subtask, predicts a goal image for that subtask, and subsequently generates actions.
-    </p>
-    <div class="columns is-vcentered is-centered">
-      <img src="media/fig/visualize1.png" class="method-image" style="width: 80%;" />
-    </div>
-  </div>
-</div>
-
-<br>
-<br>
-<br>
-<section id="video-demo" class="hero">
-  <div class="hero-body">
-    <div class="container is-max-widescreen">
-      <h2 class="title is-3 has-text-centered" style="margin-bottom: 1em; color:#000000">Video Demonstration</h2>
-      <div class="columns is-centered">
-        <div class="column is-three-quarters">
-          <div class="video-container" style="position: relative; width: 100%; padding-bottom: 56.25%;">
-            <video style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" controls>
-              <source src="media/videos/2.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
+        <div class="design-notes">
+          <div>
+            <p class="eyebrow">Automatic Routing</p>
+            <h3>UAM separates what from where and how.</h3>
+            <p>
+              The attention-map analysis is placed here because it explains why the design works. During action generation, the action expert uses semantic tokens for task-relevant entities and uses dorsal tokens for robot state, interaction regions, and broader scene context.
+            </p>
+          </div>
+          <div class="variant-list">
+            <div>
+              <strong>Semantic attention</strong>
+              <p>Concentrates on target objects, goal regions, and language-grounded scene elements.</p>
+            </div>
+            <div>
+              <strong>Dorsal attention</strong>
+              <p>Shifts toward the robot arm, contact regions, and global visual state needed for action execution.</p>
+            </div>
           </div>
         </div>
+
+        <figure class="figure-panel wide">
+          <img src="media/uam/fig/exp-repr.png" alt="Attention maps showing semantic and dorsal experts attend to different regions during action generation.">
+          <figcaption>Representation analysis: UAM naturally routes semantic-centric and dynamics-centric visual signals into different expert streams.</figcaption>
+        </figure>
+
+        <div class="core-panel">
+          <div>
+            <p class="eyebrow">Core Idea</p>
+            <h2>The essence of UAM.</h2>
+          </div>
+          <p>
+            UAM keeps the VLM trainable, but changes what action tuning has to overwrite. A semantic stream preserves the pretrained "what" knowledge, a generative Dorsal stream learns visual dynamics for "where/how" control, and the action stream learns to combine them end-to-end without frozen weights, gradient blocking, or auxiliary vision-language replay.
+          </p>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
-<br>
-<br>
-<br>
-<div id="conclusion" class="container is-max-widescreen">
-  <div class="rows is-centered has-text-centered">
-    <h2 class="title is-3" style="margin-bottom: 0.5em; color:#000000">Conclusion</h2>
-    <div class="content has-text-justified" style="max-width: 900px; margin: 0 auto;">
-      <p>
-        We presented BagelVLA, a unified Vision-Language-Action framework for long-horizon manipulation by interleaving linguistic planning, visual forecasting, and action generation within a single transformer system. Building on Bagel's unified multimodal backbone, we introduce an action expert and adopt a two-stage training recipe to progressively transfer multimodal reasoning and visual dynamics into embodied planning, then couple these representations with control.
-      </p>
-      <p>
-        To address the latency of visual foresight, we further propose Residual Flow Guidance (RFG), which captures task-relevant future dynamics with substantially reduced computational costs. Overall, our results suggest that explicitly coupling linguistic planning with predictive visual representations can improve robustness and instruction-following in long-horizon manipulation.
-      </p>
-    </div>
-  </div>
-</div>
+    </section>
 
-<br>
-<br>
+    <section id="experiments" class="section section-band">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Experiments</p>
+          <h2>Semantic retention becomes action generalization.</h2>
+          <p>
+            After selecting Variant 3b as UAM, the experiments ask whether the semantic VLM is still competent and whether that retained competence helps real-robot generalization.
+          </p>
+        </div>
 
-<!-- <section class="section" id="BibTeX">
-  <div class="container is-max-widescreen content">
-    <h2 class="title">BibTeX</h2>
-    <pre><code>@article{bagelvla2025,
-  title={BagelVLA: Enhancing Long-Horizon Manipulation via Interleaved Vision-Language-Action Generation},
-  author={Hu, Yucheng and Zhang, Jianke and Luo, Yuanfei and Guo, Yanjiang and Chen, Xiaoyu and Sun, Xinshu and Feng, Kun and Lu, Qingzhou and Chen, Sheng and Zhang, Yangang and Li, Wei and Chen, Jianyu},
-  journal={arXiv preprint},
-  year={2025}
+        <div class="experiment-grid">
+          <article class="experiment-card">
+            <p class="eyebrow">Multimodal Understanding</p>
+            <h3>UAM preserves the VLM after action-only training.</h3>
+            <p>
+              Trained for 30,000 steps on 3k ALOHA trajectories with no vision-language co-training, UAM retains more than 95% of the original VLM capability and remains competitive across standard multimodal benchmarks.
+            </p>
+            <div class="metric-table-wrap" aria-label="UAM multimodal benchmark scores">
+              <table class="metric-table">
+                <thead>
+                  <tr>
+                    <th>MMMU</th>
+                    <th>MME-P</th>
+                    <th>MME-S</th>
+                    <th>MMBench</th>
+                    <th>MM-Vet</th>
+                    <th>MathVista</th>
+                    <th>MMStar</th>
+                    <th>TextVQA</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>53.7</td>
+                    <td>1607</td>
+                    <td>2289</td>
+                    <td>83.7</td>
+                    <td>63.4</td>
+                    <td>68.2</td>
+                    <td>61.3</td>
+                    <td>84.2</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              This contrasts with standard action-only VLA fine-tuning, where the VLM capability can collapse, and with co-training methods that still depend on extra multimodal data.
+            </p>
+          </article>
+
+          <figure class="figure-panel">
+            <img src="media/uam/fig/exp_real_v.png" alt="Success rates on out-of-distribution real-world manipulation tasks.">
+            <figcaption>OOD real-world manipulation: UAM improves generalization under novel objects, distractors, compositions, and multilingual or code-mixed instructions.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="demos" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Demo</p>
+          <h2>Real-robot generalization examples.</h2>
+          <p>
+            We directly finetune the UAM on 3000 demonstrations without any pretraining or cotraining, and evaluated on out-of-distribution generalization, including unseen objects, novel object--target compositions, and instruction variation.
+          </p>
+        </div>
+
+        <div class="demo-grid">
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed.gif" loading="lazy" decoding="async" alt="Pick up the yellow block demo with multiple colored blocks.">
+            <figcaption>Pick up the yellow block</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed(7).gif" loading="lazy" decoding="async" alt="Pick up the yellow block demo.">
+            <figcaption>Pick up the yellow block</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed(8).gif" loading="lazy" decoding="async" alt="Pick up the yellow block demo from another configuration.">
+            <figcaption>Pick up the yellow block</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/1402.gif" loading="lazy" decoding="async" alt="Place the green apple to the pink plate demo.">
+            <figcaption>Place the green apple to the pink plate</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/1405.gif" loading="lazy" decoding="async" alt="Place the green apple to the pink plate demo from another configuration.">
+            <figcaption>Place the green apple to the pink plate</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed(9).gif" loading="lazy" decoding="async" alt="Put the mango into the transparent plate demo.">
+            <figcaption>Put the mango into the transparent plate</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed(10).gif" loading="lazy" decoding="async" alt="Grasp the mangosteen into the purple plate demo.">
+            <figcaption>Grasp the mangosteen into the purple plate</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/1409.gif" loading="lazy" decoding="async" alt="Grasp the mangosteen into the purple plate demo from another configuration.">
+            <figcaption>Grasp the mangosteen into the purple plate</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed(11).gif" loading="lazy" decoding="async" alt="Grasp the mangosteen into the purple plate demo from another configuration.">
+            <figcaption>Grasp the mangosteen into the purple plate</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed(12).gif" loading="lazy" decoding="async" alt="Grasp the baozi into the blue bowl demo.">
+            <figcaption>Grasp the baozi into the blue bowl</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed(13).gif" loading="lazy" decoding="async" alt="Grasp the Chinese-named baozi into the blue bowl demo.">
+            <figcaption>Grasp the 包子 into the blue bowl</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed(14).gif" loading="lazy" decoding="async" alt="Chinese instruction demo for placing baozi into the blue bowl.">
+            <figcaption>把包子放到蓝色的碗里</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed(15).gif" loading="lazy" decoding="async" alt="Put the pear onto the blue block demo.">
+            <figcaption>Put the pear onto the blue block</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed(16).gif" loading="lazy" decoding="async" alt="Put the orange cup onto the yellow block demo.">
+            <figcaption>Put the orange cup onto the yellow block</figcaption>
+          </figure>
+          <figure class="demo-card">
+            <img src="media/uam/demos/unnamed(17).gif" loading="lazy" decoding="async" alt="Pick up the scissors demo.">
+            <figcaption>Pick up the scissors</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="citation" class="section section-band">
+      <div class="container narrow">
+        <div class="section-heading">
+          <p class="eyebrow">Citation</p>
+          <h2>BibTeX</h2>
+        </div>
+        <pre class="bibtex"><code>@article{zhang2026uam,
+  title   = {UAM: A Dual-Stream Perspective on Forgetting in VLA Training},
+  author  = {Zhang, Jianke and Luo, Yuanfei and Hu, Yucheng and Chen, Xiaoyu and Guo, Yanjiang and Liu, Ziyang and Xu, Hongbin and Lan, Tian and Chen, Jianyu},
+  year    = {2026}
 }</code></pre>
-  </div>
-</section> -->
+      </div>
+    </section>
+  </main>
 
-<!-- <footer class="footer">
-  <div class="container">
-    <div class="content has-text-centered">
-      <p>
-        Website template borrowed from <a href="https://nerfies.github.io/">Nerfies</a>.
-      </p>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>UAM Project Page</span>
+      <a href="#top" aria-label="Back to top">
+        <i class="fa-light fa-arrow-up" aria-hidden="true"></i>
+      </a>
     </div>
-  </div>
-</footer> -->
-
-<br>
-
-</div><!-- End of main-content -->
-
-<style>
-  .button.is-info.is-outlined:focus,
-  .button.is-info.is-outlined:active {
-    background-color: transparent;
-    border-color: #6510ad;
-    color: #6510ad;
-    box-shadow: none;
-  }
-
-  .button.is-info.is-outlined:hover {
-    background-color: #6510ad;
-    color: #fff;
-  }
-
-  .table th, .table td {
-    text-align: center;
-    vertical-align: middle;
-  }
-</style>
-
-<script>
-  // Highlight active section in sidebar on scroll
-  document.addEventListener('DOMContentLoaded', function() {
-    const sections = document.querySelectorAll('[id]');
-    const navLinks = document.querySelectorAll('.sidebar-nav a');
-    
-    function highlightNav() {
-      let scrollPos = window.scrollY + 100;
-      
-      sections.forEach(section => {
-        if (section.offsetTop <= scrollPos && (section.offsetTop + section.offsetHeight) > scrollPos) {
-          navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === '#' + section.id) {
-              link.classList.add('active');
-            }
-          });
-        }
-      });
-    }
-    
-    window.addEventListener('scroll', highlightNav);
-    highlightNav();
-  });
-</script>
-
+  </footer>
 </body>
 </html>
