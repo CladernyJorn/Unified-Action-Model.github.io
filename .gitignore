@@ -2,3 +2,10 @@
 # **/videos/**
 **/images/**
 submit.sh
+
+# macOS metadata
+.DS_Store
+**/.DS_Store
+
+# Local paper drafts; the page uses an arXiv placeholder for now.
+media/uam/paper/*.pdf
